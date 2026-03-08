@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HangOut Publications · Exam Admin Panel</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --black: #0a0a0a;
+    --graphite: #111318;
+    --card: #161b22;
+    --border: #21262d;
+    --orange: #ff6b1a;
+    --lime: #aaff00;
+    --purple: #9b59ff;
+    --teal: #00d4aa;
+    --red: #ff3355;
+    --text: #e6edf3;
+    --muted: #7d8590;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,107,26,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,107,26,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+
+  /* Header */
+  .header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--orange);
+    border-radius: 12px;
+    margin-bottom: 24px;
+  }
+
+  .logo-svg { width: 52px; height: 52px; flex-shrink: 0; }
+
+  .header-text h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--orange);
+    letter-spacing: 1px;
+  }
+
+  .header-text p {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .status-badge {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 6px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--lime);
+    background: rgba(170,255,0,0.08);
+    border: 1px solid rgba(170,255,0,0.2);
+    padding: 6px 12px; border-radius: 20px;
+  }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* Firebase Config */
+  .section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    color: var(--orange);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.82rem;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 14px;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--orange);
+    background: rgba(255,107,26,0.06);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--orange);
+    color: #000;
+  }
+  .btn-primary:hover { background: #ff8844; transform: translateY(-1px); }
+
+  .btn-whatsapp {
+    background: #25D366;
+    color: #000;
+  }
+  .btn-whatsapp:hover { background: #20bd5a; transform: translateY(-1px); }
+
+  .btn-danger {
+    background: var(--red);
+    color: #fff;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--orange); color: var(--orange); }
+
+  .btn-sm { padding: 7px 14px; font-size: 0.65rem; }
+
+  /* Token Table */
+  .token-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  .token-table th {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .token-table td {
+    padding: 12px 12px;
+    border-bottom: 1px solid rgba(33,38,45,0.6);
+    vertical-align: middle;
+  }
+
+  .token-table tr:hover td { background: rgba(255,107,26,0.04); }
+
+  .token-code {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--lime);
+    background: rgba(170,255,0,0.07);
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .status-ready { background: rgba(0,212,170,0.1); color: var(--teal); border: 1px solid rgba(0,212,170,0.25); }
+  .status-active { background: rgba(255,107,26,0.1); color: var(--orange); border: 1px solid rgba(255,107,26,0.25); }
+  .status-done { background: rgba(125,133,144,0.1); color: var(--muted); border: 1px solid var(--border); }
+  .status-blocked { background: rgba(255,51,85,0.1); color: var(--red); border: 1px solid rgba(255,51,85,0.25); }
+
+  /* Action row */
+  .action-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--lime);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--lime);
+    z-index: 9999;
+    transform: translateX(120%);
+    transition: transform 0.3s ease;
+    max-width: 300px;
+  }
+  .toast.show { transform: translateX(0); }
+  .toast.error { border-left-color: var(--red); color: var(--red); }
+
+  /* Firebase setup notice */
+  .notice {
+    background: rgba(155,89,255,0.08);
+    border: 1px solid rgba(155,89,255,0.25);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 0.8rem;
+    color: #c8b8ff;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .notice code {
+    background: rgba(155,89,255,0.15);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+  }
+
+  /* Stats row */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  @media(max-width:600px){ .stats { grid-template-columns: repeat(2,1fr); } }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.6rem;
+    font-weight: 900;
+  }
+
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .num-teal { color: var(--teal); }
+  .num-orange { color: var(--orange); }
+  .num-lime { color: var(--lime); }
+  .num-red { color: var(--red); }
+
+  /* Scrollable table wrapper */
+  .table-wrap { overflow-x: auto; }
+
+  select option { background: var(--card); }
+
+  .fb-connected { color: var(--lime); }
+  .fb-disconnected { color: var(--red); }
+
+  /* GRADE SUMMARY */
+  .grade-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  @media(max-width:600px){ .grade-summary-grid { grid-template-columns: repeat(2,1fr); } }
+
+  .grade-sum-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid;
+    border-radius: 10px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .grade-sum-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.8rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .grade-sum-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    color: var(--text);
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+  .grade-sum-range {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Grade pills in results table */
+  .grade-pill {
+    display: inline-block;
+    width: 28px; height: 28px;
+    line-height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    font-weight: 900;
+  }
+  .gp-A { background: rgba(170,255,0,0.15); color: #aaff00; border: 1px solid #aaff00; }
+  .gp-B { background: rgba(0,212,170,0.15); color: #00d4aa; border: 1px solid #00d4aa; }
+  .gp-C { background: rgba(255,221,0,0.15); color: #ffdd00; border: 1px solid #ffdd00; }
+  .gp-D { background: rgba(255,51,85,0.15); color: #ff3355; border: 1px solid #ff3355; }
+
+  .score-bar-wrap { width: 80px; background: var(--border); border-radius: 4px; height: 6px; display:inline-block; vertical-align:middle; margin-left:6px; }
+  .score-bar-fill { height: 100%; border-radius: 4px; }
+
+  /* PASSWORD GATE */
+  #adminGate {
+    position: fixed; inset: 0;
+    background: var(--black);
+    z-index: 99999;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  #adminGate::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,107,26,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,107,26,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .gate-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--orange);
+    border-radius: 16px;
+    padding: 40px 32px;
+    width: 100%; max-width: 400px;
+    position: relative; z-index: 1;
+    text-align: center;
+  }
+  .gate-logo { margin-bottom: 20px; }
+  .gate-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    color: var(--orange);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .gate-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 28px;
+  }
+  .gate-input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    outline: none;
+    text-align: center;
+    letter-spacing: 4px;
+    margin-bottom: 14px;
+    transition: border-color 0.2s;
+  }
+  .gate-input:focus { border-color: var(--orange); background: rgba(255,107,26,0.06); }
+  .gate-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--orange);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .gate-btn:hover { background: #ff8844; }
+  .gate-error {
+    background: rgba(255,51,85,0.1);
+    border: 1px solid rgba(255,51,85,0.3);
+    border-radius: 6px;
+    padding: 10px;
+    color: var(--red);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .gate-attempts {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+  .gate-locked {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    color: var(--red);
+    margin-top: 12px;
+    display: none;
+  }
+  .kente-gate {
+    height: 6px;
+    background: repeating-linear-gradient(90deg,
+      #CC0000 0px, #CC0000 16px,
+      #FFD700 16px, #FFD700 32px,
+      #006600 32px, #006600 48px,
+      #000 48px, #000 64px,
+      #ff6b1a 64px, #ff6b1a 80px,
+      #000 80px, #000 96px
+    );
+    border-radius: 6px 6px 0 0;
+    margin: -40px -32px 28px;
+  }
+
+  /* ── NAV TABS ── */
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 6px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .nav-tab {
+    flex: 1;
+    min-width: 120px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .nav-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+
+  .nav-tab.active {
+    background: var(--orange);
+    color: #000;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── RESULTS TRACKER STYLES ── */
+  .rt-search-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+
+  .rt-search-row input,
+  .rt-search-row select {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    outline: none;
+    margin-bottom: 0;
+    transition: border-color 0.2s;
+  }
+
+  .rt-search-row input:focus,
+  .rt-search-row select:focus { border-color: var(--orange); }
+
+  .rt-search-row input { flex: 1; min-width: 180px; }
+
+  .rt-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  @media(max-width:600px){ .rt-stats { grid-template-columns: repeat(2,1fr); } }
+
+  .rt-stat {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .rt-stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4rem;
+    font-weight: 900;
+  }
+
+  .rt-stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  /* Manual entry modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--orange);
+    border-radius: 14px;
+    padding: 28px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-box .section-title { margin-bottom: 18px; }
+
+  .modal-footer {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Import CSV area */
+  .drop-area {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 14px;
+  }
+  .drop-area:hover { border-color: var(--orange); background: rgba(255,107,26,0.05); }
+  .drop-area p { font-family: 'Share Tech Mono', monospace; font-size: 0.78rem; color: var(--muted); }
+  .drop-area strong { color: var(--orange); }
+</style>
+</head>
+<body>
+
+<!-- ADMIN PASSWORD GATE -->
+<div id="adminGate">
+  <div class="gate-card">
+    <div class="kente-gate"></div>
+    <div class="gate-logo">
+      <svg width="54" height="54" viewBox="0 0 54 54" fill="none" style="display:block;margin:0 auto 10px">
+        <circle cx="27" cy="27" r="25" fill="#00d4aa" opacity="0.12" stroke="#00d4aa" stroke-width="1.5"/>
+        <circle cx="27" cy="27" r="19" fill="none" stroke="#00d4aa" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="27" y="32" font-family="Arial" font-weight="bold" font-size="12" fill="#00d4aa" text-anchor="middle">HP</text>
+        <circle cx="40" cy="40" r="10" fill="#ff6b1a"/>
+        <text x="40" y="44" font-family="Arial" font-weight="bold" font-size="11" fill="#000" text-anchor="middle">✓</text>
+      </svg>
+    </div>
+    <div class="gate-title">ADMIN ACCESS</div>
+    <div class="gate-sub">HANGOUT PUBLICATIONS · SECURE PANEL</div>
+    <div class="gate-error" id="gateError"></div>
+    <input type="password" class="gate-input" id="gatePass" placeholder="••••••••" onkeydown="if(event.key==='Enter')unlockAdmin()"/>
+    <button class="gate-btn" onclick="unlockAdmin()">🔐 UNLOCK PANEL</button>
+    <div class="gate-attempts" id="gateAttempts"></div>
+    <div class="gate-locked" id="gateLocked">🔒 ACCESS LOCKED — TOO MANY ATTEMPTS</div>
+  </div>
+</div>
+
+<div class="container" id="adminContainer" style="display:none">
+
+  <!-- Header -->
+  <div class="header">
+    <svg class="logo-svg" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="26" cy="26" r="24" fill="#00d4aa" opacity="0.15" stroke="#00d4aa" stroke-width="1.5"/>
+      <circle cx="26" cy="26" r="18" fill="none" stroke="#00d4aa" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="26" y="30" font-family="Arial" font-weight="bold" font-size="11" fill="#00d4aa" text-anchor="middle">HP</text>
+      <circle cx="38" cy="38" r="9" fill="#ff6b1a"/>
+      <text x="38" y="42" font-family="Arial" font-weight="bold" font-size="10" fill="#000" text-anchor="middle">✓</text>
+    </svg>
+    <div class="header-text">
+      <h1>HANGOUT PUBLICATIONS</h1>
+      <p>EXAM SESSION ADMIN PANEL · FIREBASE REALTIME DB</p>
+    </div>
+    <div class="status-badge" id="fbStatus">
+      <div class="dot"></div>
+      <span id="fbStatusText">CONNECTING...</span>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-num num-teal" id="statTotal">0</div>
+      <div class="stat-label">Total Tokens</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num num-lime" id="statReady">0</div>
+      <div class="stat-label">Ready</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num num-orange" id="statActive">0</div>
+      <div class="stat-label">Active Now</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num num-red" id="statDone">0</div>
+      <div class="stat-label">Completed</div>
+    </div>
+  </div>
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('tokens', this)">📋 TOKEN MANAGER</button>
+    <button class="nav-tab" onclick="switchTab('results', this)">📊 RESULTS TRACKER</button>
+  </div>
+
+  <!-- TAB: TOKEN MANAGER -->
+  <div class="tab-panel active" id="tab-tokens">
+
+  <!-- Firebase Config -->
+  <div class="section">
+    <div class="section-title">🔥 Firebase Configuration</div>
+    <div class="notice">
+      Paste your Firebase config values below. Get these from: <strong>Firebase Console → Project Settings → Your Apps → Web App → SDK Config</strong>. You need <code>databaseURL</code> — enable Realtime Database first (Test mode).
+    </div>
+    <div class="grid-2">
+      <div>
+        <label>API Key</label>
+        <input type="text" id="fbApiKey" placeholder="AIzaSy..."/>
+      </div>
+      <div>
+        <label>Auth Domain</label>
+        <input type="text" id="fbAuthDomain" placeholder="your-app.firebaseapp.com"/>
+      </div>
+      <div>
+        <label>Database URL</label>
+        <input type="text" id="fbDbUrl" placeholder="https://your-app-default-rtdb.firebaseio.com"/>
+      </div>
+      <div>
+        <label>Project ID</label>
+        <input type="text" id="fbProjectId" placeholder="your-app-id"/>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="connectFirebase()">⚡ Connect Firebase</button>
+      <button class="btn btn-ghost" onclick="saveConfig()">💾 Save Config</button>
+      <button class="btn btn-ghost" onclick="loadConfig()">📂 Load Saved</button>
+    </div>
+  </div>
+
+  <!-- Exam URL + Generate -->
+  <div class="section">
+    <div class="section-title">🔗 Exam URL & Token Generator</div>
+    <div class="grid-2">
+      <div>
+        <label>Your Exam Page URL (GitHub Pages)</label>
+        <input type="text" id="examUrl" placeholder="https://yourname.github.io/exam/index.html"/>
+      </div>
+      <div>
+        <label>Exam Name / Subject</label>
+        <input type="text" id="examName" placeholder="e.g. BGEC101 Week 1 Quiz"/>
+      </div>
+    </div>
+
+    <label>Generate Tokens — Enter Student Names (one per line)</label>
+    <textarea id="studentNames" rows="5" placeholder="John Mensah&#10;Ama Asante&#10;Kweku Boateng&#10;..."></textarea>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="generateTokens()">⚡ Generate Tokens</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">🗑 Clear All Tokens</button>
+    </div>
+  </div>
+
+  <!-- Token List -->
+  <div class="section">
+    <div class="section-title">📋 Student Tokens</div>
+    <div class="action-row">
+      <button class="btn btn-whatsapp btn-sm" onclick="sendAllWhatsApp()">📲 Send All via WhatsApp</button>
+      <button class="btn btn-ghost btn-sm" onclick="refreshStatuses()">🔄 Refresh Statuses</button>
+      <button class="btn btn-ghost btn-sm" onclick="exportCSV()">📥 Export CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table class="token-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student Name</th>
+            <th>Token</th>
+            <th>Status</th>
+            <th>Device</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tokenBody">
+          <tr><td colspan="6" class="empty-state">No tokens generated yet. Add student names above and click Generate.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- RESULTS & GRADES SECTION -->
+  <div class="section">
+    <div class="section-title">🏆 Student Results & Grades</div>
+
+    <div class="action-row">
+      <button class="btn btn-ghost btn-sm" onclick="exportResultsCSV()">📥 Export Results CSV</button>
+      <button class="btn btn-ghost btn-sm" onclick="refreshStatuses()">🔄 Refresh Results</button>
+      <button class="btn btn-ghost btn-sm" onclick="printResults()" style="border-color:rgba(255,107,26,0.4);color:var(--orange)">🖨 Print Results</button>
+    </div>
+
+    <!-- Grade summary cards -->
+    <div class="grade-summary" id="gradeSummary" style="display:none">
+      <div class="grade-summary-grid">
+        <div class="grade-sum-card" style="border-color:rgba(170,255,0,0.3)">
+          <div class="grade-sum-num" style="color:#aaff00" id="countA">0</div>
+          <div class="grade-sum-label">Grade A</div>
+          <div class="grade-sum-range">80–100%</div>
+        </div>
+        <div class="grade-sum-card" style="border-color:rgba(0,212,170,0.3)">
+          <div class="grade-sum-num" style="color:#00d4aa" id="countB">0</div>
+          <div class="grade-sum-label">Grade B</div>
+          <div class="grade-sum-range">70–79%</div>
+        </div>
+        <div class="grade-sum-card" style="border-color:rgba(255,221,0,0.3)">
+          <div class="grade-sum-num" style="color:#ffdd00" id="countC">0</div>
+          <div class="grade-sum-label">Grade C</div>
+          <div class="grade-sum-range">60–69%</div>
+        </div>
+        <div class="grade-sum-card" style="border-color:rgba(255,51,85,0.3)">
+          <div class="grade-sum-num" style="color:#ff3355" id="countD">0</div>
+          <div class="grade-sum-label">Grade D</div>
+          <div class="grade-sum-range">Below 60%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="token-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student Name</th>
+            <th>ID</th>
+            <th>Programme</th>
+            <th>Score</th>
+            <th>%</th>
+            <th>Grade</th>
+            <th>Time Used</th>
+            <th>Violations</th>
+            <th>Fast Answers</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody">
+          <tr><td colspan="10" class="empty-state">No completed exams yet. Results will appear here automatically.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  </div><!-- end tab-tokens -->
+
+  <!-- TAB: RESULTS TRACKER -->
+  <div class="tab-panel" id="tab-results">
+
+    <!-- RT Stats -->
+    <div class="rt-stats" id="rtStats">
+      <div class="rt-stat"><div class="rt-stat-num num-teal" id="rtTotal">0</div><div class="rt-stat-label">Total Students</div></div>
+      <div class="rt-stat"><div class="rt-stat-num num-lime" id="rtAvg">—</div><div class="rt-stat-label">Avg Score</div></div>
+      <div class="rt-stat"><div class="rt-stat-num num-orange" id="rtPass">0%</div><div class="rt-stat-label">Pass Rate</div></div>
+      <div class="rt-stat"><div class="rt-stat-num num-red" id="rtCourses">0</div><div class="rt-stat-label">Courses</div></div>
+    </div>
+
+    <!-- Grade summary -->
+    <div class="section" style="padding:16px 20px;margin-bottom:20px">
+      <div class="grade-summary-grid">
+        <div class="grade-sum-card" style="border-color:rgba(170,255,0,0.3)"><div class="grade-sum-num" style="color:#aaff00" id="rtCountA">0</div><div class="grade-sum-label">Grade A</div><div class="grade-sum-range">80–100%</div></div>
+        <div class="grade-sum-card" style="border-color:rgba(0,212,170,0.3)"><div class="grade-sum-num" style="color:#00d4aa" id="rtCountB">0</div><div class="grade-sum-label">Grade B</div><div class="grade-sum-range">70–79%</div></div>
+        <div class="grade-sum-card" style="border-color:rgba(255,221,0,0.3)"><div class="grade-sum-num" style="color:#ffdd00" id="rtCountC">0</div><div class="grade-sum-label">Grade C</div><div class="grade-sum-range">60–69%</div></div>
+        <div class="grade-sum-card" style="border-color:rgba(255,51,85,0.3)"><div class="grade-sum-num" style="color:#ff3355" id="rtCountD">0</div><div class="grade-sum-label">Grade D / F</div><div class="grade-sum-range">Below 60%</div></div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="section" style="padding:16px 20px;margin-bottom:20px">
+      <div class="rt-search-row">
+        <input type="text" id="rtSearch" placeholder="🔍 Search name or ID…" oninput="rtRender()"/>
+        <select id="rtCourseFilter" onchange="rtRender()">
+          <option value="">All Courses</option>
+        </select>
+        <select id="rtGradeFilter" onchange="rtRender()">
+          <option value="">All Grades</option>
+          <option value="A">Grade A</option>
+          <option value="B">Grade B</option>
+          <option value="C">Grade C</option>
+          <option value="D">Grade D / F</option>
+        </select>
+        <div style="flex:1"></div>
+        <button class="btn btn-ghost btn-sm" onclick="openAddResultModal()">➕ Add Result</button>
+        <button class="btn btn-ghost btn-sm" onclick="openImportModal()">📂 Import CSV/JSON</button>
+        <button class="btn btn-ghost btn-sm" onclick="rtExportCSV()">📥 Export CSV</button>
+        <button class="btn btn-ghost btn-sm" onclick="rtPrintClass()" style="border-color:rgba(255,107,26,0.4);color:var(--orange)">🖨 Print Sheet</button>
+      </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="section" style="padding:0">
+      <div class="table-wrap">
+        <table class="token-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student</th>
+              <th>Course</th>
+              <th>Institution</th>
+              <th>Score</th>
+              <th>Grade</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rtBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- end tab-results -->
+
+</div><!-- end adminContainer -->
+
+<div class="toast" id="toast"></div>
+
+<!-- Admin Password Gate Script -->
+<script>
+  // ══════════════════════════════════════
+  // CHANGE THIS PASSWORD TO YOUR OWN!
+  const ADMIN_PASSWORD = 'hangout@admin2026';
+  // ══════════════════════════════════════
+  const MAX_GATE_ATTEMPTS = 3;
+  let gateAttempts = 0;
+
+  window.unlockAdmin = function() {
+    if (gateAttempts >= MAX_GATE_ATTEMPTS) return;
+    const pass = document.getElementById('gatePass').value;
+    if (pass === ADMIN_PASSWORD) {
+      document.getElementById('adminGate').style.display = 'none';
+      document.getElementById('adminContainer').style.display = 'block';
+    } else {
+      gateAttempts++;
+      const left = MAX_GATE_ATTEMPTS - gateAttempts;
+      const errEl = document.getElementById('gateError');
+      errEl.style.display = 'block';
+      errEl.textContent = '❌ Wrong password. ' + left + ' attempt(s) remaining.';
+      document.getElementById('gatePass').value = '';
+      if (left <= 0) {
+        document.getElementById('gatePass').disabled = true;
+        document.querySelector('.gate-btn').disabled = true;
+        document.getElementById('gateAttempts').style.display = 'none';
+        document.getElementById('gateLocked').style.display = 'block';
+        errEl.style.display = 'none';
+        // Lock for 5 minutes
+        setTimeout(() => {
+          gateAttempts = 0;
+          document.getElementById('gatePass').disabled = false;
+          document.querySelector('.gate-btn').disabled = false;
+          document.getElementById('gateLocked').style.display = 'none';
+          document.getElementById('gateAttempts').textContent = 'Lockout lifted. Try again.';
+        }, 5 * 60 * 1000);
+      } else {
+        document.getElementById('gateAttempts').textContent = left + ' attempt(s) left before lockout';
+      }
+    }
+  };
+</script>
+
+<!-- Firebase SDKs -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getDatabase, ref, set, get, onValue, remove } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+
+let db = null;
+let tokens = [];
+
+window.connectFirebase = async function() {
+  const apiKey = document.getElementById('fbApiKey').value.trim();
+  const authDomain = document.getElementById('fbAuthDomain').value.trim();
+  const databaseURL = document.getElementById('fbDbUrl').value.trim();
+  const projectId = document.getElementById('fbProjectId').value.trim();
+
+  if (!apiKey || !databaseURL) { showToast('Enter API Key and Database URL first', true); return; }
+
+  try {
+    const app = initializeApp({ apiKey, authDomain, databaseURL, projectId }, 'admin-' + Date.now());
+    db = getDatabase(app);
+
+    // Test connection
+    const testRef = ref(db, '.info/connected');
+    onValue(testRef, (snap) => {
+      if (snap.val() === true) {
+        document.getElementById('fbStatusText').textContent = 'FIREBASE LIVE';
+        document.getElementById('fbStatus').style.color = '#aaff00';
+        showToast('Firebase connected!');
+        loadTokensFromDB();
+      } else {
+        document.getElementById('fbStatusText').textContent = 'OFFLINE';
+      }
+    });
+  } catch(e) {
+    showToast('Firebase error: ' + e.message, true);
+  }
+};
+
+window.generateTokens = async function() {
+  const names = document.getElementById('studentNames').value.trim().split('\n').filter(n => n.trim());
+  const examUrl = document.getElementById('examUrl').value.trim();
+  const examName = document.getElementById('examName').value.trim() || 'Exam';
+
+  if (!names.length) { showToast('Enter at least one student name', true); return; }
+  if (!examUrl) { showToast('Enter the exam URL first', true); return; }
+
+  for (const name of names) {
+    const token = generateToken();
+    const studentToken = { name: name.trim(), token, examName, status: 'ready', created: Date.now(), deviceId: null };
+    tokens.push(studentToken);
+
+    if (db) {
+      try {
+        await set(ref(db, 'tokens/' + token), studentToken);
+      } catch(e) { showToast('DB write error: ' + e.message, true); }
+    }
+  }
+
+  document.getElementById('studentNames').value = '';
+  renderTable();
+  showToast(names.length + ' token(s) generated!');
+};
+
+window.sendAllWhatsApp = function() {
+  const examUrl = document.getElementById('examUrl').value.trim();
+  if (!examUrl) { showToast('Set the exam URL first', true); return; }
+
+  const readyTokens = tokens.filter(t => t.status === 'ready');
+  if (!readyTokens.length) { showToast('No ready tokens to send', true); return; }
+
+  let i = 0;
+  function sendNext() {
+    if (i >= readyTokens.length) return;
+    const t = readyTokens[i++];
+    const link = examUrl + (examUrl.includes('?') ? '&' : '?') + 'token=' + t.token;
+    const msg = `🎓 *${t.examName || 'Exam'}*\n\nHello ${t.name},\nYour secure exam link:\n${link}\n\n⚠️ This link is *personal* — do not share. It works on ONE device only.\n\n_HangOut Publications_`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    setTimeout(sendNext, 1200);
+  }
+  sendNext();
+};
+
+window.sendOneWhatsApp = function(token) {
+  const examUrl = document.getElementById('examUrl').value.trim();
+  if (!examUrl) { showToast('Set the exam URL first', true); return; }
+
+  const t = tokens.find(tk => tk.token === token);
+  if (!t) return;
+  const link = examUrl + (examUrl.includes('?') ? '&' : '?') + 'token=' + t.token;
+  const msg = `🎓 *${t.examName || 'Exam'}*\n\nHello ${t.name},\nYour secure exam link:\n${link}\n\n⚠️ This link is *personal* — do not share. It works on ONE device only.\n\n_HangOut Publications_`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+};
+
+window.revokeToken = async function(token) {
+  if (!confirm('Revoke this token? Student will be locked out.')) return;
+  tokens = tokens.filter(t => t.token !== token);
+  if (db) await remove(ref(db, 'tokens/' + token));
+  renderTable();
+  showToast('Token revoked');
+};
+
+window.refreshStatuses = async function() {
+  if (!db) { showToast('Connect Firebase first', true); return; }
+  await loadTokensFromDB();
+  showToast('Statuses refreshed');
+};
+
+window.clearAll = async function() {
+  if (!confirm('Delete ALL tokens? This cannot be undone.')) return;
+  tokens = [];
+  if (db) {
+    for (const t of tokens) await remove(ref(db, 'tokens/' + t.token));
+  }
+  renderTable();
+};
+
+window.saveConfig = function() {
+  const cfg = {
+    apiKey: document.getElementById('fbApiKey').value,
+    authDomain: document.getElementById('fbAuthDomain').value,
+    databaseURL: document.getElementById('fbDbUrl').value,
+    projectId: document.getElementById('fbProjectId').value,
+    examUrl: document.getElementById('examUrl').value,
+    examName: document.getElementById('examName').value
+  };
+  localStorage.setItem('hp_admin_cfg', JSON.stringify(cfg));
+  showToast('Config saved to browser');
+};
+
+window.loadConfig = function() {
+  const cfg = JSON.parse(localStorage.getItem('hp_admin_cfg') || '{}');
+  if (cfg.apiKey) document.getElementById('fbApiKey').value = cfg.apiKey;
+  if (cfg.authDomain) document.getElementById('fbAuthDomain').value = cfg.authDomain;
+  if (cfg.databaseURL) document.getElementById('fbDbUrl').value = cfg.databaseURL;
+  if (cfg.projectId) document.getElementById('fbProjectId').value = cfg.projectId;
+  if (cfg.examUrl) document.getElementById('examUrl').value = cfg.examUrl;
+  if (cfg.examName) document.getElementById('examName').value = cfg.examName;
+  showToast('Config loaded');
+};
+
+window.exportCSV = function() {
+  const rows = [['Name','Token','Status','Link']];
+  const examUrl = document.getElementById('examUrl').value.trim();
+  for (const t of tokens) {
+    const link = examUrl + (examUrl.includes('?') ? '&' : '?') + 'token=' + t.token;
+    rows.push([t.name, t.token, t.status, link]);
+  }
+  const csv = rows.map(r => r.map(v => '"'+v+'"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'tokens.csv';
+  a.click();
+};
+
+async function loadTokensFromDB() {
+  if (!db) return;
+  try {
+    const snap = await get(ref(db, 'tokens'));
+    tokens = [];
+    if (snap.exists()) {
+      snap.forEach(child => tokens.push(child.val()));
+    }
+    renderTable();
+    renderResults();
+  } catch(e) {}
+}
+
+function generateToken() {
+  return 'HP' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,6).toUpperCase();
+}
+
+function renderTable() {
+  const body = document.getElementById('tokenBody');
+  const examUrl = document.getElementById('examUrl').value.trim();
+
+  // Update stats
+  const total = tokens.length;
+  const ready = tokens.filter(t => t.status === 'ready').length;
+  const active = tokens.filter(t => t.status === 'active').length;
+  const done = tokens.filter(t => t.status === 'completed' || t.status === 'blocked').length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statReady').textContent = ready;
+  document.getElementById('statActive').textContent = active;
+  document.getElementById('statDone').textContent = done;
+
+  renderResults();
+
+  if (!tokens.length) {
+    body.innerHTML = '<tr><td colspan="6" class="empty-state">No tokens yet.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = tokens.map((t, i) => {
+    const link = examUrl ? examUrl + (examUrl.includes('?') ? '&' : '?') + 'token=' + t.token : '#';
+    const statusMap = { ready:'status-ready', active:'status-active', completed:'status-done', blocked:'status-blocked' };
+    const statusClass = statusMap[t.status] || 'status-ready';
+    const deviceStr = t.deviceId ? t.deviceId.slice(0,12) + '...' : '—';
+    return `
+      <tr>
+        <td style="color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:0.75rem">${i+1}</td>
+        <td style="font-weight:500">${t.name}</td>
+        <td><span class="token-code">${t.token}</span></td>
+        <td><span class="status-pill ${statusClass}">${t.status.toUpperCase()}</span></td>
+        <td style="font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--muted)">${deviceStr}</td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-whatsapp btn-sm" onclick="sendOneWhatsApp('${t.token}')">📲</button>
+            <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText('${link}');showToast('Link copied!')">📋</button>
+            <button class="btn btn-danger btn-sm" onclick="revokeToken('${t.token}')">✕</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function getCompleted() {
+  // Exact field names saved by index.html to Firebase:
+  // studentName, studentId, studentUni, studentProg, score, percentage,
+  // grade, timeUsed, violations, violationLog, fastAnswers, completedAt
+  return tokens.filter(t => t.status === 'completed').map(t => ({
+    name: t.studentName || '—',
+    id: t.studentId || '—',
+    uni: t.studentUni || '—',
+    prog: t.studentProg || '—',
+    score: t.score || '—',
+    percentage: Number(t.percentage) || 0,
+    grade: t.grade || 'D',
+    timeUsed: t.timeUsed || '—',
+    violations: Number(t.violations) || 0,
+    fastAnswers: Array.isArray(t.fastAnswers) ? t.fastAnswers : [],
+    raw: t
+  }));
+}
+
+function renderResults() {
+  const completed = getCompleted();
+  const body = document.getElementById('resultsBody');
+  const summary = document.getElementById('gradeSummary');
+
+  if (!completed.length) {
+    body.innerHTML = '<tr><td colspan="10" class="empty-state">No completed exams yet. Results will appear here automatically after students submit.</td></tr>';
+    summary.style.display = 'none';
+    return;
+  }
+
+  summary.style.display = 'block';
+
+  // Count grades
+  document.getElementById('countA').textContent = completed.filter(t => t.grade === 'A').length;
+  document.getElementById('countB').textContent = completed.filter(t => t.grade === 'B').length;
+  document.getElementById('countC').textContent = completed.filter(t => t.grade === 'C').length;
+  document.getElementById('countD').textContent = completed.filter(t => t.grade === 'D').length;
+
+  // Sort by percentage descending
+  const sorted = [...completed].sort((a, b) => b.percentage - a.percentage);
+
+  body.innerHTML = sorted.map((t, i) => {
+    const pct = t.percentage;
+    const grade = t.grade;
+    const barColor = pct >= 80 ? '#aaff00' : pct >= 70 ? '#00d4aa' : pct >= 60 ? '#ffdd00' : '#ff3355';
+    const barWidth = Math.min(pct, 100);
+    const violColor = t.violations >= 3 ? 'color:#ff3355' : t.violations >= 1 ? 'color:#ffdd00' : 'color:#00d4aa';
+    const gradeClass = 'gp-' + (grade !== '—' ? grade : 'D');
+    const fastTxt = t.fastAnswers.length ? t.fastAnswers.join(', ') : '✅ None';
+
+    return `<tr>
+      <td style="color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:0.75rem">${i + 1}</td>
+      <td style="font-weight:600">${t.name}</td>
+      <td style="font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:var(--muted)">${t.id}</td>
+      <td style="font-size:0.75rem">${t.prog}</td>
+      <td style="font-family:'Share Tech Mono',monospace;font-size:0.8rem;color:var(--lime)">
+        ${t.score}
+        <span class="score-bar-wrap"><span class="score-bar-fill" style="width:${barWidth}%;background:${barColor}"></span></span>
+      </td>
+      <td style="font-family:'Orbitron',monospace;font-size:0.8rem;color:${barColor};font-weight:700">${pct}%</td>
+      <td><span class="grade-pill ${gradeClass}">${grade}</span></td>
+      <td style="font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:var(--teal)">${t.timeUsed}</td>
+      <td style="font-family:'Share Tech Mono',monospace;font-size:0.72rem;${violColor}">⚠ ${t.violations}/3</td>
+      <td style="font-family:'Share Tech Mono',monospace;font-size:0.68rem;color:${t.fastAnswers.length ? '#ffdd00' : 'var(--muted)' }">${fastTxt}</td>
+    </tr>`;
+  }).join('');
+}
+
+window.exportResultsCSV = function() {
+  const completed = getCompleted();
+  if (!completed.length) {
+    if (!db) { showToast('Connect Firebase first, then Refresh Results', true); return; }
+    showToast('No completed exams yet to export', true); return;
+  }
+  const rows = [['#','Student Name','Student ID','University','Programme','Score','Percentage','Grade','Time Used','Violations','Fast Answers']];
+  const sorted = [...completed].sort((a, b) => b.percentage - a.percentage);
+  sorted.forEach((t, i) => {
+    rows.push([
+      i + 1,
+      t.name, t.id, t.uni, t.prog,
+      t.score,
+      t.percentage + '%',
+      t.grade,
+      t.timeUsed,
+      t.violations + '/3',
+      t.fastAnswers.length ? t.fastAnswers.join(' | ') : 'None'
+    ]);
+  });
+  const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent(csv);
+  a.download = 'exam-results-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast('✅ ' + completed.length + ' results exported!');
+};
+
+window.printResults = function() {
+  const completed = getCompleted();
+  if (!completed.length) { showToast('No results to print yet', true); return; }
+
+  const sorted = [...completed].sort((a, b) => b.percentage - a.percentage);
+  const countA = completed.filter(t => t.grade === 'A').length;
+  const countB = completed.filter(t => t.grade === 'B').length;
+  const countC = completed.filter(t => t.grade === 'C').length;
+  const countD = completed.filter(t => t.grade === 'D').length;
+  const avg = Math.round(completed.reduce((s, t) => s + t.percentage, 0) / completed.length);
+  const examName = document.getElementById('examName').value || 'BGEC101 · Basic Language Rules';
+  const now = new Date().toLocaleString();
+
+  const rows = sorted.map((t, i) => {
+    const gradeColor = t.grade === 'A' ? '#006600' : t.grade === 'B' ? '#004d99' : t.grade === 'C' ? '#996600' : '#cc0000';
+    const bgColor = i % 2 === 0 ? '#ffffff' : '#f9f9f9';
+    return `<tr style="background:${bgColor}">
+      <td style="text-align:center">${i + 1}</td>
+      <td><strong>${t.name}</strong></td>
+      <td>${t.id}</td>
+      <td>${t.prog}</td>
+      <td style="text-align:center">${t.score}</td>
+      <td style="text-align:center;font-weight:bold">${t.percentage}%</td>
+      <td style="text-align:center;color:${gradeColor};font-weight:900;font-size:1.1rem">${t.grade}</td>
+      <td style="text-align:center">${t.timeUsed}</td>
+      <td style="text-align:center;color:${t.violations >= 3 ? '#cc0000' : t.violations >= 1 ? '#996600' : '#006600'}">${t.violations}/3</td>
+    </tr>`;
+  }).join('');
+
+  const printWin = window.open('', '_blank');
+  if (!printWin) { showToast('Allow popups to print!', true); return; }
+
+  printWin.document.write(`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Exam Results — ${examName}</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:Arial,sans-serif; padding:30px; color:#111; font-size:12px; }
+  .kente { height:8px; background:repeating-linear-gradient(90deg,#CC0000 0,#CC0000 16px,#FFD700 16px,#FFD700 32px,#006600 32px,#006600 48px,#000 48px,#000 64px,#ff6b1a 64px,#ff6b1a 80px,#000 80px,#000 96px); margin-bottom:14px; border-radius:2px; }
+  .header { text-align:center; margin-bottom:20px; border-bottom:3px solid #ff6b1a; padding-bottom:14px; }
+  h1 { font-size:20px; color:#ff6b1a; letter-spacing:1px; margin-bottom:4px; }
+  h2 { font-size:14px; color:#333; font-weight:normal; margin-bottom:4px; }
+  .meta { font-size:10px; color:#666; margin-top:6px; }
+  .summary { display:flex; gap:12px; justify-content:center; margin-bottom:20px; flex-wrap:wrap; }
+  .sum-box { border:1px solid #ddd; border-radius:8px; padding:10px 16px; text-align:center; min-width:80px; }
+  .sum-num { font-size:22px; font-weight:900; }
+  .sum-label { font-size:10px; color:#666; margin-top:2px; }
+  .avg-box { background:#fff8f0; border:2px solid #ff6b1a; }
+  table { width:100%; border-collapse:collapse; font-size:11px; }
+  th { background:#1a1a2e; color:#fff; padding:8px 10px; text-align:left; font-size:10px; letter-spacing:1px; text-transform:uppercase; }
+  td { padding:7px 10px; border-bottom:1px solid #eee; }
+  .footer { margin-top:20px; text-align:center; font-size:10px; color:#999; border-top:1px solid #eee; padding-top:10px; }
+  .print-btns { text-align:center; margin-top:20px; }
+  .print-btns button { padding:12px 28px; margin:0 6px; border:none; border-radius:8px; font-size:13px; font-weight:bold; cursor:pointer; }
+  @media print { .print-btns { display:none; } body { padding:10px; } }
+</style>
+</head>
+<body>
+<div class="kente"></div>
+<div class="header">
+  <h1>🎓 HANGOUT PUBLICATIONS · EXAM RESULTS</h1>
+  <h2>${examName}</h2>
+  <div class="meta">Printed: ${now} &nbsp;|&nbsp; Total Students: ${completed.length} &nbsp;|&nbsp; Class Average: ${avg}%</div>
+</div>
+<div class="summary">
+  <div class="sum-box"><div class="sum-num" style="color:#006600">${countA}</div><div class="sum-label">Grade A (80–100%)</div></div>
+  <div class="sum-box"><div class="sum-num" style="color:#004d99">${countB}</div><div class="sum-label">Grade B (70–79%)</div></div>
+  <div class="sum-box"><div class="sum-num" style="color:#996600">${countC}</div><div class="sum-label">Grade C (60–69%)</div></div>
+  <div class="sum-box"><div class="sum-num" style="color:#cc0000">${countD}</div><div class="sum-label">Grade D (Below 60%)</div></div>
+  <div class="sum-box avg-box"><div class="sum-num" style="color:#ff6b1a">${avg}%</div><div class="sum-label">Class Average</div></div>
+</div>
+<table>
+  <thead>
+    <tr>
+      <th>#</th><th>Student Name</th><th>Student ID</th><th>Programme</th>
+      <th>Score</th><th>%</th><th>Grade</th><th>Time</th><th>Violations</th>
+    </tr>
+  </thead>
+  <tbody>${rows}</tbody>
+</table>
+<div class="footer">HangOut Publications · UPSA Exam Hub · Auto-generated from Firebase · ${now}</div>
+<div class="print-btns">
+  <button onclick="window.print()" style="background:#ff6b1a;color:#000">🖨 PRINT NOW</button>
+  <button onclick="window.close()" style="background:#333;color:#fff">✕ Close</button>
+</div>
+</body></html>`);
+  printWin.document.close();
+  printWin.focus();
+  showToast('✅ Print window opened!');
+};
+
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isError ? ' error' : '');
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+window.showToast = showToast;
+
+// Auto-fill Firebase config if fields are empty
+const defaults = {
+  fbApiKey: 'AIzaSyAqVaTAi6FF8F7fgspcF8jxInwPdpe40rs',
+  fbAuthDomain: 'hangoutpublications-exam.firebaseapp.com',
+  fbDbUrl: 'https://hangoutpublications-exam-default-rtdb.firebaseio.com',
+  fbProjectId: 'hangoutpublications-exam'
+};
+Object.entries(defaults).forEach(([id, val]) => {
+  const el = document.getElementById(id);
+  if (el && !el.value) el.value = val;
+});
+
+// Auto-load saved config
+loadConfig();
+renderTable();
+</script>
+<!-- ADD RESULT MODAL -->
+<div class="modal-overlay" id="addResultOverlay">
+  <div class="modal-box">
+    <div class="section-title" id="addResultTitle">➕ ADD RESULT</div>
+    <div class="grid-2">
+      <div><label>Full Name</label><input id="arName" placeholder="e.g. Kofi Mensah"/></div>
+      <div><label>Student ID</label><input id="arId" placeholder="e.g. UPS20230012"/></div>
+      <div><label>Institution</label>
+        <select id="arInst" style="margin-bottom:14px">
+          <option value="UPSA">UPSA</option>
+          <option value="UG">University of Ghana</option>
+          <option value="ATU">Accra Technical University</option>
+        </select>
+      </div>
+      <div><label>Programme</label><input id="arProg" placeholder="e.g. BSc IT"/></div>
+      <div><label>Course Code</label><input id="arCode" placeholder="e.g. BGEC113"/></div>
+      <div><label>Course Name</label><input id="arCourseName" placeholder="e.g. Environmental Mgt."/></div>
+      <div><label>Score (%)</label><input id="arScore" type="number" min="0" max="100" placeholder="0 – 100"/></div>
+      <div><label>Exam Date</label><input id="arDate" type="date"/></div>
+    </div>
+    <div><label>Remarks (optional)</label><input id="arRemarks" placeholder="Any notes…"/></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('addResultOverlay')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveManualResult()">💾 Save Result</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="modal-overlay" id="importOverlay">
+  <div class="modal-box">
+    <div class="section-title">📂 IMPORT RESULTS</div>
+    <div class="drop-area" onclick="document.getElementById('csvImportFile').click()">
+      <p><strong>Tap to upload a CSV file</strong></p>
+      <p style="margin-top:6px;font-size:0.7rem">Format: Name, StudentID, Institution, Programme, CourseCode, CourseName, Score, Date</p>
+    </div>
+    <input type="file" id="csvImportFile" accept=".csv" style="display:none" onchange="rtImportCSV(event)"/>
+    <p style="font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--muted);text-align:center;margin-bottom:10px">— or paste JSON —</p>
+    <textarea id="jsonImportPaste" rows="5" placeholder='[{"name":"Kofi","studentId":"UPS001","institution":"UPSA","programme":"BSc IT","courseCode":"BGEC113","courseName":"Env. Mgt.","score":78,"date":"2025-03-01"}]' style="font-size:0.72rem;resize:vertical"></textarea>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('importOverlay')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="rtImportJSON()">⚡ Import JSON</button>
+    </div>
+  </div>
+</div>
+
+<!-- INDIVIDUAL RESULT MODAL -->
+<div class="modal-overlay" id="indResultOverlay">
+  <div class="modal-box">
+    <div class="section-title">🎓 STUDENT RESULT</div>
+    <div id="indResultContent"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('indResultOverlay')">Close</button>
+      <button class="btn btn-primary btn-sm" onclick="rtPrintIndividual()">🖨 Print</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── TAB SWITCHER ──
+window.switchTab = function(tab, el) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'results') rtRender();
+};
+
+// ── RESULTS TRACKER DATA ──
+let rtResults = JSON.parse(localStorage.getItem('hp_rt_results') || '[]');
+let rtEditingId = null;
+let rtPrintData = null;
+
+function rtSave() { localStorage.setItem('hp_rt_results', JSON.stringify(rtResults)); }
+
+function rtGrade(score) {
+  if (score >= 80) return 'A';
+  if (score >= 70) return 'B';
+  if (score >= 60) return 'C';
+  return 'D';
+}
+
+function rtScoreColor(score) {
+  if (score >= 80) return '#aaff00';
+  if (score >= 70) return '#00d4aa';
+  if (score >= 60) return '#ffdd00';
+  return '#ff3355';
+}
+
+// ── RENDER TABLE ──
+window.rtRender = function() {
+  const search = (document.getElementById('rtSearch')?.value || '').toLowerCase();
+  const course = document.getElementById('rtCourseFilter')?.value || '';
+  const grade = document.getElementById('rtGradeFilter')?.value || '';
+
+  // Update course filter
+  const allCodes = [...new Set(rtResults.map(r => r.courseCode).filter(Boolean))];
+  const cf = document.getElementById('rtCourseFilter');
+  const curVal = cf.value;
+  cf.innerHTML = '<option value="">All Courses</option>' + allCodes.map(c => `<option value="${c}" ${curVal===c?'selected':''}>${c}</option>`).join('');
+
+  let data = rtResults.filter(r => {
+    const ms = !search || (r.name||'').toLowerCase().includes(search) || (r.studentId||'').toLowerCase().includes(search);
+    const mc = !course || r.courseCode === course;
+    const mg = !grade || rtGrade(r.score) === grade || (grade==='D' && rtGrade(r.score)==='D');
+    return ms && mc && mg;
+  });
+
+  // Stats
+  const total = rtResults.length;
+  const avg = total ? Math.round(rtResults.reduce((s,r)=>s+Number(r.score),0)/total) : 0;
+  const passed = rtResults.filter(r=>r.score>=50).length;
+  const courses = new Set(rtResults.map(r=>r.courseCode)).size;
+
+  document.getElementById('rtTotal').textContent = total;
+  document.getElementById('rtAvg').textContent = total ? avg+'%' : '—';
+  document.getElementById('rtPass').textContent = total ? Math.round(passed/total*100)+'%' : '0%';
+  document.getElementById('rtCourses').textContent = courses;
+
+  document.getElementById('rtCountA').textContent = rtResults.filter(r=>rtGrade(r.score)==='A').length;
+  document.getElementById('rtCountB').textContent = rtResults.filter(r=>rtGrade(r.score)==='B').length;
+  document.getElementById('rtCountC').textContent = rtResults.filter(r=>rtGrade(r.score)==='C').length;
+  document.getElementById('rtCountD').textContent = rtResults.filter(r=>rtGrade(r.score)<='D').length;
+
+  const body = document.getElementById('rtBody');
+  if (!data.length) {
+    body.innerHTML = '<tr><td colspan="8" class="empty-state">No results found. Add manually, import CSV, or paste JSON.</td></tr>';
+    return;
+  }
+
+  const sorted = [...data].sort((a,b)=>b.score-a.score);
+  body.innerHTML = sorted.map((r,i) => {
+    const g = rtGrade(r.score);
+    const c = rtScoreColor(r.score);
+    const gc = g==='A'?'gp-A':g==='B'?'gp-B':g==='C'?'gp-C':'gp-D';
+    return `<tr>
+      <td style="color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:0.72rem">${i+1}</td>
+      <td>
+        <div style="font-weight:600">${r.name||'—'}</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:0.68rem;color:var(--muted)">${r.studentId||''} · ${r.programme||''}</div>
+      </td>
+      <td><span class="token-code">${r.courseCode||'—'}</span></td>
+      <td style="font-size:0.78rem">${r.institution||'—'}</td>
+      <td>
+        <span style="font-family:'Share Tech Mono',monospace;font-size:0.82rem;color:${c};font-weight:700">${r.score}%</span>
+        <span class="score-bar-wrap"><span class="score-bar-fill" style="width:${Math.min(r.score,100)}%;background:${c}"></span></span>
+      </td>
+      <td><span class="grade-pill ${gc}">${g}</span></td>
+      <td style="font-family:'Share Tech Mono',monospace;font-size:0.68rem;color:var(--muted)">${r.date||'—'}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" onclick="rtViewIndividual('${r.id}')" title="View">👁</button>
+          <button class="btn btn-ghost btn-sm" onclick="rtEdit('${r.id}')" title="Edit">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="rtDelete('${r.id}')" title="Delete">✕</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+};
+
+// ── ADD / EDIT ──
+window.openAddResultModal = function() {
+  rtEditingId = null;
+  document.getElementById('addResultTitle').textContent = '➕ ADD RESULT';
+  ['arName','arId','arProg','arCode','arCourseName','arRemarks'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('arScore').value = '';
+  document.getElementById('arDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('arInst').value = 'UPSA';
+  document.getElementById('addResultOverlay').classList.add('open');
+};
+
+window.rtEdit = function(id) {
+  const r = rtResults.find(x=>x.id===id);
+  if(!r) return;
+  rtEditingId = id;
+  document.getElementById('addResultTitle').textContent = '✏️ EDIT RESULT';
+  document.getElementById('arName').value = r.name||'';
+  document.getElementById('arId').value = r.studentId||'';
+  document.getElementById('arInst').value = r.institution||'UPSA';
+  document.getElementById('arProg').value = r.programme||'';
+  document.getElementById('arCode').value = r.courseCode||'';
+  document.getElementById('arCourseName').value = r.courseName||'';
+  document.getElementById('arScore').value = r.score||'';
+  document.getElementById('arDate').value = r.date||'';
+  document.getElementById('arRemarks').value = r.remarks||'';
+  document.getElementById('addResultOverlay').classList.add('open');
+};
+
+window.saveManualResult = function() {
+  const name = document.getElementById('arName').value.trim();
+  const studentId = document.getElementById('arId').value.trim();
+  const score = parseFloat(document.getElementById('arScore').value);
+  if (!name || !studentId || isNaN(score)) { showToast('Fill in Name, ID, and Score', true); return; }
+
+  const data = {
+    name, studentId,
+    institution: document.getElementById('arInst').value,
+    programme: document.getElementById('arProg').value.trim(),
+    courseCode: document.getElementById('arCode').value.trim().toUpperCase(),
+    courseName: document.getElementById('arCourseName').value.trim(),
+    score: Math.min(100, Math.max(0, score)),
+    date: document.getElementById('arDate').value,
+    remarks: document.getElementById('arRemarks').value.trim(),
+  };
+
+  if (rtEditingId) {
+    const idx = rtResults.findIndex(r=>r.id===rtEditingId);
+    rtResults[idx] = { ...rtResults[idx], ...data };
+    showToast('✅ Result updated!');
+  } else {
+    data.id = 'rt_' + Date.now();
+    rtResults.push(data);
+    showToast('✅ Result added!');
+  }
+  rtSave();
+  closeModal('addResultOverlay');
+  rtRender();
+};
+
+window.rtDelete = function(id) {
+  if (!confirm('Delete this result?')) return;
+  rtResults = rtResults.filter(r=>r.id!==id);
+  rtSave();
+  rtRender();
+  showToast('🗑 Deleted');
+};
+
+// ── IMPORT ──
+window.openImportModal = function() {
+  document.getElementById('importOverlay').classList.add('open');
+};
+
+window.rtImportCSV = function(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split('\n').filter(l=>l.trim());
+    let count = 0;
+    lines.slice(1).forEach(line => {
+      const [name,studentId,institution,programme,courseCode,courseName,score,date] = line.split(',').map(s=>s.trim().replace(/"/g,''));
+      if (name && studentId && score) {
+        rtResults.push({ id:'rt_'+Date.now()+Math.random(), name, studentId, institution:institution||'UPSA', programme:programme||'', courseCode:courseCode||'', courseName:courseName||'', score:parseFloat(score)||0, date:date||'', remarks:'' });
+        count++;
+      }
+    });
+    rtSave();
+    closeModal('importOverlay');
+    rtRender();
+    showToast('✅ Imported '+count+' records from CSV');
+  };
+  reader.readAsText(file);
+};
+
+window.rtImportJSON = function() {
+  try {
+    const data = JSON.parse(document.getElementById('jsonImportPaste').value);
+    let count = 0;
+    data.forEach(r => { rtResults.push({ id:'rt_'+Date.now()+Math.random(), ...r }); count++; });
+    rtSave();
+    closeModal('importOverlay');
+    rtRender();
+    showToast('✅ Imported '+count+' records');
+  } catch { showToast('⚠️ Invalid JSON format', true); }
+};
+
+// ── EXPORT ──
+window.rtExportCSV = function() {
+  const header = 'Name,StudentID,Institution,Programme,CourseCode,CourseName,Score,Grade,Date,Remarks';
+  const rows = rtResults.map(r => `"${r.name}","${r.studentId}","${r.institution}","${r.programme||''}","${r.courseCode}","${r.courseName}","${r.score}","${rtGrade(r.score)}","${r.date||''}","${r.remarks||''}"`);
+  const csv = [header,...rows].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent(csv);
+  a.download = 'hangout-results-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  showToast('📥 CSV downloaded');
+};
+
+// ── PRINT CLASS SHEET ──
+window.rtPrintClass = function() {
+  if (!rtResults.length) { showToast('No results to print', true); return; }
+  const sorted = [...rtResults].sort((a,b)=>b.score-a.score);
+  const avg = Math.round(rtResults.reduce((s,r)=>s+r.score,0)/rtResults.length);
+  const now = new Date().toLocaleString();
+  const rows = sorted.map((r,i) => {
+    const g = rtGrade(r.score);
+    const gc = g==='A'?'#006600':g==='B'?'#004d99':g==='C'?'#996600':'#cc0000';
+    return `<tr style="background:${i%2===0?'#fff':'#f9f9f9'}">
+      <td style="text-align:center">${i+1}</td>
+      <td><strong>${r.name}</strong><br><small style="color:#666">${r.studentId}</small></td>
+      <td>${r.institution}</td>
+      <td>${r.courseCode}</td>
+      <td style="text-align:center">${r.score}%</td>
+      <td style="text-align:center;color:${gc};font-weight:900;font-size:1.1em">${g}</td>
+      <td style="text-align:center">${r.date||'—'}</td>
+    </tr>`;
+  }).join('');
+
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Results Sheet</title>
+  <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,sans-serif;padding:30px;font-size:12px}
+  .kente{height:8px;background:repeating-linear-gradient(90deg,#CC0000 0,#CC0000 16px,#FFD700 16px,#FFD700 32px,#006600 32px,#006600 48px,#000 48px,#000 64px,#ff6b1a 64px,#ff6b1a 80px,#000 80px,#000 96px);margin-bottom:14px}
+  h1{font-size:18px;color:#ff6b1a;text-align:center;margin-bottom:4px}h2{font-size:13px;text-align:center;color:#333;font-weight:normal;margin-bottom:4px}
+  .meta{font-size:10px;color:#666;text-align:center;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse}th{background:#1a1a2e;color:#fff;padding:8px;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+  td{padding:7px 8px;border-bottom:1px solid #eee}.footer{margin-top:16px;text-align:center;font-size:10px;color:#999;border-top:1px solid #eee;padding-top:10px}
+  .btns{text-align:center;margin-top:16px}@media print{.btns{display:none}}</style>
+  </head><body>
+  <div class="kente"></div>
+  <h1>🎓 HANGOUT PUBLICATIONS · RESULTS SHEET</h1>
+  <h2>Exam Results — All Courses</h2>
+  <div class="meta">Total: ${rtResults.length} students &nbsp;|&nbsp; Average: ${avg}% &nbsp;|&nbsp; Printed: ${now}</div>
+  <table><thead><tr><th>#</th><th>Student</th><th>Institution</th><th>Course</th><th>Score</th><th>Grade</th><th>Date</th></tr></thead>
+  <tbody>${rows}</tbody></table>
+  <div class="footer">HangOut Publications · Exam Results Tracker · ${now}</div>
+  <div class="btns"><button onclick="window.print()" style="padding:10px 24px;background:#ff6b1a;color:#000;border:none;border-radius:6px;font-weight:bold;cursor:pointer;margin-right:8px">🖨 PRINT</button>
+  <button onclick="window.close()" style="padding:10px 24px;background:#333;color:#fff;border:none;border-radius:6px;cursor:pointer">✕ Close</button></div>
+  </body></html>`);
+  w.document.close();
+  showToast('✅ Print window opened!');
+};
+
+// ── VIEW INDIVIDUAL ──
+window.rtViewIndividual = function(id) {
+  const r = rtResults.find(x=>x.id===id);
+  if(!r) return;
+  rtPrintData = r;
+  const g = rtGrade(r.score);
+  const c = rtScoreColor(r.score);
+  const gc = g==='A'?'gp-A':g==='B'?'gp-B':g==='C'?'gp-C':'gp-D';
+  const status = r.score >= 50 ? '<span style="color:#aaff00">✅ PASSED</span>' : '<span style="color:#ff3355">❌ FAILED</span>';
+
+  document.getElementById('indResultContent').innerHTML = `
+    <div style="text-align:center;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+      <div style="font-family:'Orbitron',monospace;font-size:1rem;color:var(--text);margin-bottom:4px">${r.name}</div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:var(--muted)">${r.studentId} · ${r.institution} · ${r.programme||'—'}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+      <span class="grade-pill ${gc}" style="width:60px;height:60px;line-height:60px;font-size:1.8rem;border-radius:12px">${g}</span>
+      <div>
+        <div style="font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;color:${c}">${r.score}%</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:var(--muted)">${r.courseCode} · ${r.courseName}</div>
+        <div style="margin-top:4px">${status}</div>
+      </div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:0.78rem">
+      ${[['Institution',r.institution],['Programme',r.programme||'—'],['Course Code',r.courseCode||'—'],['Course Name',r.courseName||'—'],['Score',r.score+'%'],['Grade',g],['Date',r.date||'—'],['Remarks',r.remarks||'—']].map(([k,v])=>`
+        <tr style="border-bottom:1px solid var(--border)">
+          <td style="padding:8px 4px;color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:0.68rem;width:40%">${k.toUpperCase()}</td>
+          <td style="padding:8px 4px;font-weight:500">${v}</td>
+        </tr>`).join('')}
+    </table>
+  `;
+  document.getElementById('indResultOverlay').classList.add('open');
+};
+
+window.rtPrintIndividual = function() {
+  const r = rtPrintData;
+  if (!r) return;
+  const g = rtGrade(r.score);
+  const gc = g==='A'?'#006600':g==='B'?'#004d99':g==='C'?'#996600':'#cc0000';
+  const now = new Date().toLocaleString();
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Result - ${r.name}</title>
+  <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,sans-serif;padding:40px;font-size:13px;max-width:500px;margin:0 auto}
+  .kente{height:8px;background:repeating-linear-gradient(90deg,#CC0000 0,#CC0000 16px,#FFD700 16px,#FFD700 32px,#006600 32px,#006600 48px,#000 48px,#000 64px,#ff6b1a 64px,#ff6b1a 80px,#000 80px,#000 96px);margin-bottom:20px}
+  h1{font-size:16px;color:#ff6b1a;text-align:center;margin-bottom:4px}
+  .center{text-align:center}.grade-big{font-size:52px;font-weight:900;color:${gc};line-height:1}
+  .score-big{font-size:32px;font-weight:900;color:${gc}}
+  table{width:100%;border-collapse:collapse;margin-top:20px}
+  td{padding:8px;border-bottom:1px solid #eee;font-size:12px}td:first-child{color:#666;width:40%}
+  .footer{margin-top:20px;text-align:center;font-size:10px;color:#999;border-top:1px solid #eee;padding-top:10px}
+  .btns{text-align:center;margin-top:16px}@media print{.btns{display:none}}</style>
+  </head><body>
+  <div class="kente"></div>
+  <h1>🎓 HANGOUT PUBLICATIONS · STUDENT RESULT</h1>
+  <div class="center" style="margin:20px 0">
+    <div style="font-size:18px;font-weight:bold">${r.name}</div>
+    <div style="color:#666;font-size:12px;margin-top:4px">${r.studentId} · ${r.institution}</div>
+    <div style="margin-top:16px"><span class="grade-big">${g}</span></div>
+    <div class="score-big">${r.score}%</div>
+    <div style="color:#666;font-size:12px;margin-top:4px">${r.courseCode} · ${r.courseName}</div>
+    <div style="margin-top:8px;font-weight:bold;color:${r.score>=50?'#006600':'#cc0000'}">${r.score>=50?'✅ PASSED':'❌ FAILED'}</div>
+  </div>
+  <table>
+    <tr><td>Programme</td><td>${r.programme||'—'}</td></tr>
+    <tr><td>Institution</td><td>${r.institution}</td></tr>
+    <tr><td>Score</td><td>${r.score}%</td></tr>
+    <tr><td>Grade</td><td>${g}</td></tr>
+    <tr><td>Exam Date</td><td>${r.date||'—'}</td></tr>
+    <tr><td>Remarks</td><td>${r.remarks||'—'}</td></tr>
+  </table>
+  <div class="footer">HangOut Publications · ${now}</div>
+  <div class="btns"><button onclick="window.print()" style="padding:10px 24px;background:#ff6b1a;color:#000;border:none;border-radius:6px;font-weight:bold;cursor:pointer;margin-right:8px">🖨 PRINT</button>
+  <button onclick="window.close()" style="padding:10px 24px;background:#333;color:#fff;border:none;border-radius:6px;cursor:pointer">✕ Close</button></div>
+  </body></html>`);
+  w.document.close();
+};
+
+// ── MODAL HELPERS ──
+window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); });
+});
+
+// Init results tab on load
+rtRender();
+</script>
+</body>
